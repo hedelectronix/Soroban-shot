@@ -1,0 +1,1229 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soroban mashq</title>
+<style>
+  /* ============================================================
+     HISOB — soroban & sho't
+     Rang: do'kon peshtaxtasi yashilligi, kassa lentasi qog'ozi,
+           latun donalar, sho'tning binafsha o'rta donalari.
+     Shrift: sarlavha — siqiq grotesk; sonlar — monoshirift
+             (hisoblagichdan kassa apparatiga o'tgan meros).
+     Imzo elementi: yirtiq chekkali kassa lentasi.
+     ============================================================ */
+  :root{
+    --field:#16302B;
+    --field-2:#1D3C35;
+    --well:#0E1F1B;
+    --chalk:#E8E4D5;
+    --chalk-dim:#93A9A0;
+    --rule:rgba(232,228,213,.14);
+    --paper:#EDE8D8;
+    --paper-2:#D6CFB8;
+    --ink:#22302C;
+    --brass:#C9A24B;
+    --amber:#D9903A;
+    --amber-hi:#F2B761;
+    --amber-lo:#8A5116;
+    --aubergine:#6E4C86;
+    --aubergine-hi:#8C68A6;
+    --madder:#D4614A;
+    --celadon:#7FB89A;
+    --cell:40px;
+    --bead-h:24px;
+    --bead-w:32px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--field);
+    background-image:
+      repeating-linear-gradient(0deg,   rgba(201,162,75,.05) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg,  rgba(201,162,75,.05) 0 1px, transparent 1px 34px),
+      radial-gradient(ellipse at 50% 0%, rgba(201,162,75,.10), transparent 62%);
+    background-attachment:fixed;
+    color:var(--chalk);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:15px;line-height:1.55;min-height:100vh;
+    padding:26px 16px 56px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  ::selection{background:var(--brass);color:var(--well)}
+
+  /* ---------- header ---------- */
+  header{margin-bottom:20px}
+  .eyebrow{
+    font-size:10px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--brass);margin-bottom:9px;
+  }
+  h1{
+    font-size:clamp(26px,7.5vw,40px);
+    font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    margin:0 0 10px;line-height:1;
+  }
+  h1 .jp{
+    display:inline-block;font-size:.4em;font-weight:400;letter-spacing:.22em;
+    text-transform:none;color:var(--brass);margin-left:.9em;vertical-align:.32em;
+  }
+  .lede{color:var(--chalk-dim);max-width:54ch;margin:0;font-size:14.5px}
+
+  /* ---------- tabs ---------- */
+  nav{
+    display:flex;flex-wrap:wrap;gap:2px;
+    margin:22px 0 18px;border-bottom:1px solid var(--rule);
+  }
+  .tab{
+    appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+    color:var(--chalk-dim);padding:9px 13px 10px;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;
+    display:flex;align-items:baseline;gap:6px;
+  }
+  .tab .g{font-size:15px;letter-spacing:0;color:var(--brass);line-height:1}
+  .tab.op{padding-left:15px;padding-right:15px}
+  .tab.op .g{font-size:20px;line-height:.8}
+  nav .sep{width:1px;background:var(--rule);margin:8px 8px 9px;align-self:stretch}
+  .tab:hover{color:var(--chalk)}
+  .tab[aria-selected="true"]{color:var(--chalk);border-bottom-color:var(--brass)}
+  .tab[aria-selected="true"] .g{color:var(--amber-hi)}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--field-2);
+    border:1px solid var(--rule);
+    padding:16px 18px;margin-bottom:20px;
+  }
+  .panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .prompt-label{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--chalk-dim)}
+  .prompt{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:clamp(22px,6vw,30px);font-weight:600;letter-spacing:.04em;
+    margin:5px 0 0;color:var(--chalk);
+  }
+  .prompt small{font-size:.48em;font-weight:400;color:var(--chalk-dim);letter-spacing:.08em}
+  .stats{display:flex;gap:16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+         color:var(--chalk-dim)}
+  .stats b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:17px;
+           letter-spacing:0;color:var(--brass);font-weight:600;margin-top:2px}
+  .feedback{margin-top:12px;font-size:14px;min-height:21px;color:var(--chalk-dim)}
+  .feedback.ok{color:var(--celadon)}
+  .feedback.no{color:var(--madder)}
+
+  /* ---------- lesson ---------- */
+  .lesson h3{font-size:19px;font-weight:700;letter-spacing:.01em;margin:0 0 8px}
+  .lesson p{margin:0 0 8px;max-width:58ch;color:var(--chalk-dim)}
+  .lesson p b{color:var(--chalk);font-weight:600}
+  .lesson .step-n{
+    font-family:ui-monospace,Menlo,monospace;
+    font-size:11px;letter-spacing:.18em;color:var(--brass);margin-bottom:10px;
+  }
+  .lesson-nav{display:flex;gap:8px;margin-top:16px;align-items:center}
+  .dots{display:flex;gap:5px;margin-left:auto}
+  .dots i{width:16px;height:2px;background:var(--rule);display:block}
+  .dots i.on{background:var(--brass)}
+
+  /* ---------- the instrument ---------- */
+  .stage{display:flex;justify-content:center;margin:2px 0 0;overflow:hidden}
+  .scaler{transform-origin:top center}
+  .soroban{
+    position:relative;
+    background:linear-gradient(166deg,#7A5433,#4B3221 62%,#3A2618);
+    border-radius:3px;padding:14px;
+    box-shadow:0 22px 44px -20px rgba(0,0,0,.75),
+               0 0 0 1px rgba(201,162,75,.28),
+               inset 0 1px 0 rgba(255,225,180,.14);
+  }
+  .board{position:relative;background:var(--well);overflow:hidden;
+         box-shadow:inset 0 2px 10px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.5)}
+  .rod{position:absolute;top:8px;bottom:8px;width:2px;margin-left:-1px;
+       background:linear-gradient(var(--brass),#7A6231);opacity:.8}
+  .bar{position:absolute;left:0;right:0;background:linear-gradient(#7A5433,#3F2A1A);
+       box-shadow:0 1px 0 rgba(255,225,180,.16) inset,0 3px 6px rgba(0,0,0,.6);z-index:3}
+  .dot{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--brass);
+       transform:translate(-50%,-50%)}
+  .bead{
+    position:absolute;width:var(--bead-w);height:var(--bead-h);
+    margin-left:calc(var(--bead-w) / -2);
+    background:linear-gradient(148deg,var(--amber-hi),var(--amber) 44%,var(--amber-lo));
+    clip-path:polygon(50% 0,88% 34%,100% 50%,88% 66%,50% 100%,12% 66%,0 50%,12% 34%);
+    cursor:pointer;z-index:2;
+    transition:top .16s cubic-bezier(.34,1.4,.5,1),filter .12s;
+  }
+  .bead::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;
+               background:rgba(24,12,4,.5)}
+  .bead:hover{filter:brightness(1.16)}
+  .bead.lit{background:linear-gradient(148deg,#FFD08A,#EDA84A 44%,#9A6318)}
+  .labels{position:relative;height:22px;margin-top:7px}
+  .lab{position:absolute;transform:translateX(-50%);text-align:center;
+       font-family:ui-monospace,Menlo,monospace;font-size:12px;color:rgba(232,228,213,.35)}
+  .lab.on{color:var(--amber-hi)}
+
+  /* ---------- sho't ---------- */
+  .schoty{display:flex;align-items:flex-start;gap:8px}
+  .schoty .board{padding:0;flex:none}
+  .wire{position:absolute;left:6px;right:6px;height:2px;margin-top:-1px;
+        background:linear-gradient(90deg,#6B5730,var(--brass),#6B5730);opacity:.85}
+  .wire.unit{height:3px;background:linear-gradient(90deg,#8A6E3C,#E0BC6E,#8A6E3C)}
+  .sbead{
+    width:24px;height:24px;margin-left:-12px;margin-top:-12px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,var(--amber-hi),var(--amber) 54%,var(--amber-lo));
+    clip-path:none;transition:left .16s cubic-bezier(.34,1.4,.5,1),filter .12s;
+  }
+  .sbead::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;
+    margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(24,12,4,.55)}
+  .sbead.mid{background:radial-gradient(circle at 34% 28%,var(--aubergine-hi),var(--aubergine) 54%,#3E2B4D)}
+  .sbead.lit{filter:brightness(1.14)}
+  .slabels{position:relative;width:20px;flex:none;align-self:stretch}
+  .slab{position:absolute;transform:translateY(-50%);width:100%;text-align:center;
+        font-family:ui-monospace,Menlo,monospace;font-size:12px;color:rgba(232,228,213,.35)}
+  .slab.on{color:var(--amber-hi)}
+
+  /* ---------- IMZO ELEMENTI: kassa lentasi ---------- */
+  .tape{
+    position:relative;background:var(--paper);color:var(--ink);
+    max-width:430px;margin:36px auto 0;padding:18px 20px 20px;
+    box-shadow:0 14px 30px -16px rgba(0,0,0,.7);
+  }
+  .tape::before,.tape::after{
+    content:"";position:absolute;left:0;right:0;height:10px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0 L8 10 L16 0 Z' fill='%23EDE8D8'/%3E%3C/svg%3E") repeat-x;
+  }
+  .tape::before{top:-10px;transform:scaleY(-1)}
+  .tape::after{bottom:-10px}
+  .readout{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:clamp(27px,8.5vw,40px);font-weight:600;letter-spacing:.1em;
+    text-align:center;color:var(--ink);
+  }
+  .readout .z{color:rgba(34,48,44,.24)}
+  .readout .ten{color:var(--madder)}
+  .readout .eq{font-size:.5em;color:rgba(34,48,44,.55);letter-spacing:.06em;font-weight:400}
+  .readout-cap{
+    text-align:center;font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;
+    color:rgba(34,48,44,.5);margin-top:4px;
+  }
+  .tape-rule{height:1px;background:var(--paper-2);margin:14px 0 12px}
+
+  .step-now{font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .step-now .sn-lab{
+    display:block;font-family:ui-monospace,Menlo,monospace;
+    font-size:10px;letter-spacing:.2em;color:var(--madder);margin-bottom:4px;
+  }
+  .step-now b{font-weight:700}
+  .guide-list{
+    list-style:none;margin:12px 0 0;padding:0;
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink);
+  }
+  .guide-list li{
+    display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--paper-2);
+    animation:print .2s ease-out both;
+  }
+  .guide-list li::before{content:"·";width:12px;flex:none;color:rgba(34,48,44,.4)}
+  .guide-list li.done::before{content:"✓";color:var(--celadon)}
+  .guide-list li.done{color:rgba(34,48,44,.5)}
+  .guide-list li.now{font-weight:700}
+  .guide-list li.now::before{content:"▸";color:var(--madder)}
+  .guide-list li.next{color:rgba(34,48,44,.35)}
+  .guide-list li.sum{
+    border-bottom:0;border-top:1px solid var(--paper-2);margin-top:6px;padding-top:7px;font-weight:700;
+  }
+  .guide-list li.sum::before{content:"="}
+  @keyframes print{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .kbd{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .kbd input{
+    font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:.08em;
+    text-align:center;width:150px;padding:8px 10px;
+    border:1px solid var(--paper-2);background:#F7F3E6;color:var(--ink);border-radius:0;
+  }
+  .kbd input::placeholder{color:rgba(34,48,44,.35);letter-spacing:.14em;font-size:13px}
+  .kbd .act{padding:8px 16px}
+  .tape .act{border-color:rgba(34,48,44,.3);color:var(--ink);background:transparent}
+  .tape .act:hover{background:rgba(34,48,44,.08)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+  button.act{
+    appearance:none;font:inherit;cursor:pointer;border-radius:0;transition:.15s;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:11px 20px;
+    border:1px solid var(--brass);background:var(--brass);color:#20150A;font-weight:600;
+  }
+  button.act:hover{background:var(--amber-hi);border-color:var(--amber-hi)}
+  button.act.ghost{background:transparent;color:var(--chalk);border-color:var(--rule)}
+  button.act.ghost:hover{background:rgba(232,228,213,.08);border-color:var(--chalk-dim)}
+  button.act:disabled{opacity:.35;cursor:default}
+
+  .opts{
+    display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin-top:24px;
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--chalk-dim);
+    align-items:center;
+  }
+  .opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+  select{
+    font-family:inherit;font-size:12px;letter-spacing:.04em;text-transform:none;
+    padding:5px 7px;border-radius:0;
+    border:1px solid var(--rule);background:var(--field-2);color:var(--chalk);
+  }
+  input[type=checkbox]{accent-color:var(--brass)}
+
+  .hint{
+    font-size:13px;color:var(--chalk-dim);text-align:center;margin:20px auto 0;max-width:52ch;
+  }
+  footer{margin-top:38px;text-align:center}
+  .seal{
+    display:inline-block;border:1px solid var(--brass);color:var(--brass);
+    padding:3px 9px;letter-spacing:.3em;font-size:9px;
+  }
+  @media (max-width:520px){
+    .tape{margin-left:2px;margin-right:2px}
+    .stats{gap:12px}
+    nav .sep{display:none}
+    .tab{padding-left:10px;padding-right:10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bead,.sbead{transition:none}
+    .guide-list li{animation:none}
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">Yapon hisoblagichi</div>
+    <h1 id="title">Soroban<span class="jp" id="titleJp">そろばん</span></h1>
+    <p class="lede" id="lede">Har qator — bitta raqam. Tepadagi bitta dona 5 ni, pastdagi to'rttasi bittadan 1 ni bildiradi. Donani ko'ndalang yog'ochga tegizsangiz — u sanaladi.</p>
+  </header>
+
+  <nav role="tablist" id="tabs">
+    <button class="tab" role="tab" data-mode="lesson">Darslar</button>
+    <button class="tab" role="tab" data-mode="free">Erkin</button>
+    <button class="tab" role="tab" data-mode="set">Qo'yish</button>
+    <button class="tab" role="tab" data-mode="read">O'qish</button>
+    <div class="sep" aria-hidden="true"></div>
+    <button class="tab op" role="tab" data-mode="add" title="Qo'shish" aria-label="Qo'shish"><span class="g">+</span></button>
+    <button class="tab op" role="tab" data-mode="sub" title="Ayirish" aria-label="Ayirish"><span class="g">−</span></button>
+    <button class="tab op" role="tab" data-mode="mul" title="Ko'paytirish" aria-label="Ko'paytirish"><span class="g">×</span></button>
+    <button class="tab op" role="tab" data-mode="div" title="Bo'lish" aria-label="Bo'lish"><span class="g">÷</span></button>
+  </nav>
+
+  <section class="panel lesson" id="lessonPanel" hidden>
+    <div class="step-n" id="stepN"></div>
+    <h3 id="stepTitle"></h3>
+    <div id="stepBody"></div>
+    <div class="lesson-nav">
+      <button class="act ghost" id="prevStep">Orqaga</button>
+      <button class="act" id="nextStep">Keyingi</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="taskPanel" hidden>
+    <div class="panel-top">
+      <div>
+        <div class="prompt-label" id="promptLabel">Vazifa</div>
+        <div class="prompt" id="prompt">—</div>
+      </div>
+      <div class="stats">
+        <span>To'g'ri <b id="sCorrect">0</b></span>
+        <span>Ketma-ket <b id="sStreak">0</b></span>
+        <span>Eng yaxshi <b id="sBest">0</b></span>
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <div class="stage"><div class="scaler" id="scaler"></div></div>
+
+  <div class="tape">
+    <div class="readout" id="readout">0</div>
+    <div class="readout-cap" id="readoutCap">Hisoblagichdagi son</div>
+
+    <div class="kbd" id="kbdRow" hidden>
+      <input id="answer" inputmode="numeric" autocomplete="off" placeholder="javob">
+      <button class="act ghost" id="checkTyped">Tekshirish</button>
+    </div>
+
+    <div class="guide" id="guide" hidden>
+      <div class="tape-rule"></div>
+      <div class="step-now" id="stepNow"></div>
+      <ol class="guide-list" id="guideList"></ol>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="act" id="check" hidden>Tekshirish</button>
+    <button class="act ghost" id="show" hidden>Ko'rsat</button>
+    <button class="act ghost" id="skip" hidden>Boshqasi</button>
+    <button class="act ghost" id="reset">Nolga qaytarish</button>
+  </div>
+
+  <div class="opts">
+    <label>Asbob
+      <select id="device">
+        <option value="soroban" selected>Soroban (yapon)</option>
+        <option value="schoty">Sho't (rus)</option>
+      </select>
+    </label>
+    <label>Qatorlar
+      <select id="rodCount">
+        <option value="5">5</option>
+        <option value="7" selected>7</option>
+        <option value="9">9</option>
+        <option value="13">13</option>
+      </select>
+    </label>
+    <label>Daraja
+      <select id="level">
+        <option value="1">Oson</option>
+        <option value="2" selected>O'rta</option>
+        <option value="3">Qiyin</option>
+        <option value="4">Usta</option>
+      </select>
+    </label>
+    <label id="methodWrap" hidden>Usul
+      <select id="method">
+        <option value="guided" selected>Bosqichma-bosqich</option>
+        <option value="direct">Birdaniga</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="sound" checked> Ovoz</label>
+  </div>
+
+  <p class="hint" id="hint"></p>
+
+  <footer><span class="seal">HED</span></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var BEAD_H = 24, BEAD_W = 32, CELL = 40, PAD = 14;
+  var HEAVEN_H = 2*BEAD_H + 6;   // 54
+  var BAR_H = 10;
+  var EARTH_H = 5*BEAD_H + 6;    // 126
+  var BOARD_H = HEAVEN_H + BAR_H + EARTH_H;
+
+  var state = {
+    mode: "lesson",
+    rods: 7,
+    level: 2,
+    heaven: [],   // 0 or 1 per rod
+    earth: [],    // 0..4 per rod
+    correct: 0, streak: 0, best: 0,
+    target: null, addBase: null, addend: null, opA: null, opB: null,
+    steps: [], stepIdx: 0, guided: true,
+    device: "soroban", row: [],
+    lessonStep: 0,
+    locked: false
+  };
+
+  var el = {
+    scaler: document.getElementById("scaler"),
+    readout: document.getElementById("readout"),
+    readoutCap: document.getElementById("readoutCap"),
+    taskPanel: document.getElementById("taskPanel"),
+    lessonPanel: document.getElementById("lessonPanel"),
+    prompt: document.getElementById("prompt"),
+    promptLabel: document.getElementById("promptLabel"),
+    feedback: document.getElementById("feedback"),
+    sCorrect: document.getElementById("sCorrect"),
+    sStreak: document.getElementById("sStreak"),
+    sBest: document.getElementById("sBest"),
+    check: document.getElementById("check"),
+    skip: document.getElementById("skip"),
+    reset: document.getElementById("reset"),
+    kbdRow: document.getElementById("kbdRow"),
+    answer: document.getElementById("answer"),
+    checkTyped: document.getElementById("checkTyped"),
+    rodCount: document.getElementById("rodCount"),
+    level: document.getElementById("level"),
+    sound: document.getElementById("sound"),
+    hint: document.getElementById("hint"),
+    tabs: document.getElementById("tabs"),
+    stepN: document.getElementById("stepN"),
+    stepTitle: document.getElementById("stepTitle"),
+    stepBody: document.getElementById("stepBody"),
+    prevStep: document.getElementById("prevStep"),
+    nextStep: document.getElementById("nextStep"),
+    dots: document.getElementById("dots"),
+    guide: document.getElementById("guide"),
+    guideList: document.getElementById("guideList"),
+    stepNow: document.getElementById("stepNow"),
+    show: document.getElementById("show"),
+    method: document.getElementById("method"),
+    methodWrap: document.getElementById("methodWrap"),
+    device: document.getElementById("device"),
+    eyebrow: document.getElementById("eyebrow"),
+    title: document.getElementById("title"),
+    titleJp: document.getElementById("titleJp"),
+    lede: document.getElementById("lede")
+  };
+
+  /* ---------------- sound ---------------- */
+  var actx = null;
+  function click(pitch){
+    if(!el.sound.checked) return;
+    try{
+      if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+      var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(pitch||520, t);
+      o.frequency.exponentialRampToValueAtTime((pitch||520)*0.55, t+0.05);
+      g.gain.setValueAtTime(0.10, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t+0.09);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t+0.1);
+    }catch(e){}
+  }
+  function chord(freqs){
+    if(!el.sound.checked) return;
+    freqs.forEach(function(f,i){ setTimeout(function(){ click(f); }, i*70); });
+  }
+
+  /* ---------------- build board ---------------- */
+  var SW = 26, SH = 30, SPAD = 16, SGAP = 78;   // sho't: dona qadami, qator balandligi, chekka, o'rta bo'shliq
+
+  function build(){
+    stopCascade();
+    if(state.device === "schoty") buildSchoty(); else buildSoroban();
+    bindBeads();
+    render();
+    fit();
+  }
+
+  function buildSoroban(){
+    var n = state.rods;
+    var boardW = n*CELL;
+    var html = '<div class="soroban" style="width:'+(boardW+PAD*2)+'px">';
+    html += '<div class="board" style="width:'+boardW+'px;height:'+BOARD_H+'px">';
+
+    for(var r=0;r<n;r++){
+      var x = r*CELL + CELL/2;
+      html += '<div class="rod" style="left:'+x+'px"></div>';
+    }
+    html += '<div class="bar" style="top:'+HEAVEN_H+'px;height:'+BAR_H+'px">';
+    for(var d=0;d<n;d++){
+      if(((n-1-d) % 3) === 0){
+        html += '<div class="dot" style="left:'+(d*CELL+CELL/2)+'px;top:'+(BAR_H/2)+'px"></div>';
+      }
+    }
+    html += '</div>';
+
+    for(var r2=0;r2<n;r2++){
+      var cx = r2*CELL + CELL/2;
+      html += '<div class="bead heaven" data-rod="'+r2+'" data-kind="h" '+
+              'style="left:'+cx+'px;top:2px" role="button" tabindex="0" '+
+              'aria-label="'+(r2+1)+'-qator, beshlik dona"></div>';
+      for(var i=0;i<4;i++){
+        html += '<div class="bead earth" data-rod="'+r2+'" data-kind="e" data-i="'+i+'" '+
+                'style="left:'+cx+'px;top:0" role="button" tabindex="0" '+
+                'aria-label="'+(r2+1)+'-qator, '+(i+1)+'-birlik dona"></div>';
+      }
+    }
+    html += '</div>';
+
+    html += '<div class="labels" style="width:'+boardW+'px">';
+    for(var r3=0;r3<n;r3++){
+      html += '<div class="lab" data-rod="'+r3+'" style="left:'+(r3*CELL+CELL/2)+'px">0</div>';
+    }
+    html += '</div></div>';
+    el.scaler.innerHTML = html;
+  }
+
+  function buildSchoty(){
+    var n = state.rods;
+    var innerW = 10*SW + SGAP + SPAD*2;
+    var innerH = n*SH;
+    var SLAB = 20, SGAPX = 8;                       // raqamlar ustuni + oraliq
+    var html = '<div class="soroban schoty" style="width:'+(innerW+PAD*2+SLAB+SGAPX)+'px">';
+    html += '<div class="board" style="width:'+innerW+'px;height:'+innerH+'px">';
+
+    for(var r=0;r<n;r++){
+      var y = r*SH + SH/2;
+      var unit = (r === n-1) ? " unit" : "";
+      html += '<div class="wire'+unit+'" style="top:'+y+'px"></div>';
+      for(var i=0;i<10;i++){
+        var mid = (i===4 || i===5) ? " mid" : "";
+        html += '<div class="bead sbead'+mid+'" data-rod="'+r+'" data-kind="s" data-i="'+i+'" '+
+                'style="top:'+y+'px;left:0" role="button" tabindex="0" '+
+                'aria-label="'+(r+1)+'-qator, '+(i+1)+'-dona"></div>';
+      }
+    }
+    html += '</div>';
+
+    html += '<div class="slabels" style="height:'+innerH+'px">';
+    for(var r2=0;r2<n;r2++){
+      html += '<div class="slab" data-rod="'+r2+'" style="top:'+(r2*SH + SH/2)+'px">0</div>';
+    }
+    html += '</div></div>';
+    el.scaler.innerHTML = html;
+  }
+
+  function bindBeads(){
+    var beads = el.scaler.querySelectorAll(".bead");
+    for(var i=0;i<beads.length;i++){
+      beads[i].addEventListener("click", onBead);
+      beads[i].addEventListener("keydown", function(ev){
+        if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); onBead.call(this, ev); }
+      });
+    }
+  }
+
+  function onBead(ev){
+    if(state.locked) return;
+    var b = ev.currentTarget || this;
+    var r = +b.getAttribute("data-rod");
+    var kind = b.getAttribute("data-kind");
+
+    if(kind === "h"){
+      state.heaven[r] = state.heaven[r] ? 0 : 1;
+      click(state.heaven[r] ? 470 : 610);
+    }else if(kind === "e"){
+      var i = +b.getAttribute("data-i");
+      var k = state.earth[r];
+      state.earth[r] = (i < k) ? i : (i+1);
+      click(state.earth[r] > k ? 500 : 640);
+    }else{
+      var j = +b.getAttribute("data-i");
+      var c = state.row[r];
+      state.row[r] = (j < c) ? j : (j+1);
+      click(state.row[r] > c ? 490 : 630);
+    }
+    render();
+    if(state.mode === "free") clearFeedback();
+  }
+
+  /* ---------------- render ---------------- */
+  function render(){
+    if(state.device === "schoty") renderSchoty(); else renderSoroban();
+    paintReadout();
+  }
+
+  function renderSoroban(){
+    var n = state.rods;
+    for(var r=0;r<n;r++){
+      var h = el.scaler.querySelector('.bead[data-kind="h"][data-rod="'+r+'"]');
+      if(h){
+        h.style.top = (state.heaven[r] ? (HEAVEN_H - 2 - BEAD_H) : 2) + "px";
+        h.classList.toggle("lit", !!state.heaven[r]);
+      }
+      var k = state.earth[r];
+      for(var i=0;i<4;i++){
+        var e = el.scaler.querySelector('.bead[data-kind="e"][data-rod="'+r+'"][data-i="'+i+'"]');
+        if(!e) continue;
+        e.style.top = ((i < k)
+          ? (HEAVEN_H + BAR_H + 2 + i*BEAD_H)
+          : (HEAVEN_H + BAR_H + EARTH_H - 2 - (4-i)*BEAD_H)) + "px";
+        e.classList.toggle("lit", i < k);
+      }
+      var v = state.heaven[r]*5 + state.earth[r];
+      var lab = el.scaler.querySelector('.lab[data-rod="'+r+'"]');
+      if(lab){ lab.textContent = v; lab.classList.toggle("on", v>0); }
+    }
+  }
+
+  function renderSchoty(){
+    var n = state.rods, innerW = 10*SW + SGAP + SPAD*2;
+    for(var r=0;r<n;r++){
+      var c = state.row[r];
+      for(var i=0;i<10;i++){
+        var b = el.scaler.querySelector('.bead[data-kind="s"][data-rod="'+r+'"][data-i="'+i+'"]');
+        if(!b) continue;
+        b.style.left = ((i < c)
+          ? (SPAD + i*SW + SW/2)
+          : (innerW - SPAD - (10-i)*SW + SW/2)) + "px";
+        b.classList.toggle("lit", i < c);
+      }
+      var lab = el.scaler.querySelector('.slab[data-rod="'+r+'"]');
+      if(lab){ lab.textContent = c; lab.classList.toggle("on", c>0); }
+    }
+  }
+
+  function digits(){
+    var out = [];
+    for(var r=0;r<state.rods;r++){
+      out.push(state.device === "schoty" ? state.row[r] : (state.heaven[r]*5 + state.earth[r]));
+    }
+    return out;
+  }
+  function value(){
+    return digits().reduce(function(a,d){ return a*10 + d; }, 0);
+  }
+  function paintReadout(){
+    var d = digits(), started = false, html = "";
+    for(var i=0;i<d.length;i++){
+      if(d[i] !== 0) started = true;
+      var last = (i === d.length-1);
+      html += (started || last)
+        ? (d[i] === 10 ? '<span class="ten">10</span>' : String(d[i]))
+        : '<span class="z">0</span>';
+    }
+    var v = value();
+    if(d.indexOf(10) !== -1) html += ' <span class="eq">= ' + v + '</span>';
+    el.readout.innerHTML = html;
+  }
+
+  function setValue(num, quiet){
+    var s = String(num), n = state.rods;
+    if(s.length > n) s = s.slice(-n);
+    while(s.length < n) s = "0" + s;
+    for(var r=0;r<n;r++){
+      var d = +s[r];
+      if(state.device === "schoty"){
+        state.row[r] = d;
+      }else{
+        state.heaven[r] = d >= 5 ? 1 : 0;
+        state.earth[r]  = d % 5;
+      }
+    }
+    render();
+    if(!quiet) click(560);
+  }
+
+  function clearRod(r){
+    state.heaven[r] = 0; state.earth[r] = 0; state.row[r] = 0;
+  }
+
+  var nextTimer = null;
+  function clearPending(){
+    if(nextTimer){ clearTimeout(nextTimer); nextTimer = null; }
+  }
+  function queueNext(ms){
+    clearPending();
+    nextTimer = setTimeout(function(){ nextTimer = null; newTask(); }, ms);
+  }
+
+  var cascadeTimer = null;
+  function stopCascade(){
+    if(cascadeTimer){ clearInterval(cascadeTimer); cascadeTimer = null; }
+    state.locked = false;
+  }
+
+  function zero(cascade){
+    stopCascade();
+    var n = state.rods;
+    if(cascade){
+      state.locked = true;
+      var r = 0;
+      cascadeTimer = setInterval(function(){
+        if(r >= n){ stopCascade(); return; }
+        clearRod(r); render(); click(700 - r*12);
+        r++;
+      }, 34);
+    }else{
+      for(var r2=0;r2<n;r2++) clearRod(r2);
+      render();
+    }
+  }
+
+  /* ---------------- fit to width ---------------- */
+  function fit(){
+    var box = el.scaler.firstElementChild;
+    if(!box) return;
+    var avail = document.querySelector(".wrap").clientWidth;
+    var natural = box.offsetWidth;
+    var s = Math.min(1, avail / natural);
+    el.scaler.style.transform = "scale(" + s + ")";
+    el.scaler.parentElement.style.height = (box.offsetHeight * s) + "px";
+  }
+  window.addEventListener("resize", fit);
+
+  /* ---------------- feedback ---------------- */
+  function say(msg, kind){
+    el.feedback.textContent = msg || "";
+    el.feedback.className = "feedback" + (kind ? " " + kind : "");
+  }
+  function clearFeedback(){ say(""); }
+
+  function scored(ok){
+    if(ok){
+      state.correct++; state.streak++;
+      if(state.streak > state.best) state.best = state.streak;
+    }else{
+      state.streak = 0;
+    }
+    el.sCorrect.textContent = state.correct;
+    el.sStreak.textContent = state.streak;
+    el.sBest.textContent = state.best;
+  }
+
+  function randomFor(level){
+    var lo = Math.pow(10, level-1), hi = Math.pow(10, level) - 1;
+    if(level === 1){ lo = 1; hi = 9; }
+    return lo + Math.floor(Math.random() * (hi - lo + 1));
+  }
+
+  /* ---------------- modes ---------------- */
+  function newTask(){
+    clearPending();
+    stopCascade();
+    clearFeedback();
+    el.answer.value = "";
+    var lv = Math.min(state.level, state.rods);
+
+    if(state.mode === "set"){
+      state.target = randomFor(lv);
+      zero(false);
+      el.promptLabel.textContent = "Shu sonni hisoblagichda yig'ing";
+      el.prompt.textContent = state.target.toLocaleString("ru-RU").replace(/\u00a0/g," ");
+      el.hint.textContent = "Har xonani alohida yig'ing: 5 dan katta raqam uchun avval tepadagi donani tushiring, keyin qolganini pastdan ko'taring.";
+    }
+
+    if(state.mode === "read"){
+      state.target = randomFor(lv);
+      setValue(state.target, true);
+      el.promptLabel.textContent = "Hisoblagichda qaysi son turibdi?";
+      el.prompt.innerHTML = '<small>javobni pastga yozing</small>';
+      el.hint.textContent = "Chapdan o'ngga qarab o'qing. Ko'ndalang yog'ochga tegib turgan donalargina sanaladi.";
+      el.readout.innerHTML = '<span class="z">?</span>';
+      el.readoutCap.textContent = "Yashirilgan";
+      setTimeout(function(){ el.answer.focus(); }, 60);
+    }
+
+    if(state.mode === "add"){
+      var a = randomFor(lv), b = randomFor(lv);
+      state.addBase = a; state.addend = b; state.target = a + b;
+      setValue(a, true);
+      el.promptLabel.textContent = "Hisoblagichda qo'shing";
+      el.prompt.innerHTML = a.toLocaleString("ru-RU").replace(/\u00a0/g," ") +
+                            ' + ' + b.toLocaleString("ru-RU").replace(/\u00a0/g," ") + ' = ?';
+      el.hint.textContent = "Boshlang'ich son allaqachon qo'yilgan. Ustiga qo'shiladigan sonni xonama-xona qo'shing. Xona to'lib ketsa, chapdagi qatorga bitta ko'taring.";
+    }
+
+    if(state.mode === "sub"){
+      var lo = randomFor(lv), hi2 = randomFor(lv);
+      var big = Math.max(lo,hi2), small = Math.min(lo,hi2);
+      if(big === small) big = small + 1 + Math.floor(Math.random()*8);
+      state.opA = big; state.opB = small; state.target = big - small;
+      setValue(big, true);
+      el.promptLabel.textContent = "Hisoblagichdan ayiring";
+      el.prompt.innerHTML = big.toLocaleString("ru-RU").replace(/\u00a0/g," ") +
+                            ' − ' + small.toLocaleString("ru-RU").replace(/\u00a0/g," ") + ' = ?';
+      el.hint.textContent = "Katta son qo'yib berilgan. Xonama-xona ayiring. Xonada yetmasa, chapdagi qatordan bittasini qaytarib, o'nta olib tushing.";
+    }
+
+    if(state.mode === "mul"){
+      var p = mulPair(state.level);
+      state.opA = p[0]; state.opB = p[1]; state.target = p[0]*p[1];
+      zero(false);
+      el.promptLabel.textContent = "Ko'paytirish";
+      el.prompt.textContent = p[0] + " × " + p[1];
+      el.hint.textContent = "Hisoblagichda ko'paytirish — bu bo'lak-bo'lak qo'shish. Ko'paytiruvchini xonalarga ajratib, har bo'lakni ustma-ust qo'shib borasiz.";
+      startSteps();
+    }
+
+    if(state.mode === "div"){
+      var q = divPair(state.level);
+      state.opA = q[0]; state.opB = q[1]; state.target = q[0]/q[1];
+      zero(false);
+      el.promptLabel.textContent = "Bo'lish";
+      el.prompt.textContent = q[0] + " ÷ " + q[1];
+      el.hint.textContent = "Chapdan boshlaysiz: bo'luvchi nechchi marta sig'adi — o'sha raqamni hisoblagichga qo'yasiz, qoldiqqa keyingi raqamni tushirasiz.";
+      startSteps();
+    }
+  }
+
+  /* --------- ko'paytirish / bo'lish uchun sonlar --------- */
+  function rnd(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
+
+  function mulPair(level){
+    if(level === 1) return [rnd(2,9), rnd(2,9)];               // 1 × 1
+    if(level === 2) return [rnd(11,99), rnd(2,9)];             // 2 × 1
+    if(level === 3) return [rnd(11,99), rnd(11,49)];           // 2 × 2
+    return [rnd(101,999), rnd(11,99)];                         // 3 × 2
+  }
+
+  function divPair(level){
+    var b, q;
+    if(level === 1){ b = rnd(2,9);  q = rnd(2,9); }
+    else if(level === 2){ b = rnd(2,9);  q = rnd(11,99); }
+    else if(level === 3){ b = rnd(11,49); q = rnd(11,99); }
+    else { b = rnd(11,99); q = rnd(101,499); }
+    return [b*q, b];
+  }
+
+  /* --------- bosqichma-bosqich yo'riqnoma --------- */
+  function parts(n){
+    var s = String(n), out = [];
+    for(var i=0;i<s.length;i++){
+      var d = +s[i];
+      if(d !== 0) out.push(d * Math.pow(10, s.length-1-i));
+    }
+    return out;
+  }
+
+  function buildSteps(){
+    var st = [];
+
+    if(state.mode === "mul"){
+      var A = parts(state.opA), B = parts(state.opB), run = 0, first = true;
+      for(var i=0;i<A.length;i++){
+        for(var j=0;j<B.length;j++){
+          var pr = A[i]*B[j];
+          run += pr;
+          st.push({
+            calc: A[i] + " × " + B[j] + " = " + pr,
+            act: first
+              ? "Hisoblagichda <b>" + pr + "</b> ni yig'ing."
+              : "Ustiga <b>" + pr + "</b> ni qo'shing. Bo'lishi kerak: <b>" + run + "</b>.",
+            v: run
+          });
+          first = false;
+        }
+      }
+      st[st.length-1].last = true;
+    }
+
+    if(state.mode === "div"){
+      var s2 = String(state.opA), b = state.opB, rem = 0, q = 0, started = false, pos = 0;
+      for(var k=0;k<s2.length;k++){
+        var brought = +s2[k];
+        rem = rem*10 + brought;
+        var d = Math.floor(rem / b);
+        if(!started && d === 0) continue;
+        var used = d*b, left = rem - used;
+        var prevQ = q;
+        q = q*10 + d;
+        st.push({
+          calc: rem + " ichida " + b + " → " + d + " marta (" + b + "×" + d + "=" + used + "), qoldiq " + left,
+          act: !started
+            ? "Hisoblagichda <b>" + d + "</b> ni qo'ying."
+            : "Hisoblagichdagi " + prevQ + " ni bir xona chapga suring va <b>" + d + "</b> ni qo'ying. Bo'lishi kerak: <b>" + q + "</b>.",
+          v: q,
+          rem: left
+        });
+        started = true;
+        rem = left;
+      }
+      st[st.length-1].last = true;
+    }
+
+    return st;
+  }
+
+  function startSteps(){
+    if(!state.guided){
+      state.steps = []; state.stepIdx = 0;
+      el.promptLabel.textContent = (state.mode === "mul" ? "Ko'paytmani" : "Bo'linmani") + " hisoblagichda yig'ing";
+      return;
+    }
+    state.steps = buildSteps();
+    state.stepIdx = 0;
+    zero(false);
+    renderSteps();
+  }
+
+  function renderSteps(){
+    var st = state.steps, i = state.stepIdx;
+    var html = "";
+    for(var k=0;k<st.length;k++){
+      var cls = k < i ? "done" : (k === i ? "now" : "next");
+      html += '<li class="' + cls + '">' + st[k].calc + "</li>";
+    }
+    html += '<li class="sum">' +
+            (state.mode === "mul" ? "Jami" : "Bo'linma") +
+            ": <b>" + (i >= st.length ? state.target : "?") + "</b></li>";
+    el.guideList.innerHTML = html;
+
+    if(i < st.length){
+      el.stepNow.innerHTML =
+        '<span class="sn-lab">' + (i+1) + "-qadam / " + st.length + "</span>" + st[i].act;
+    }else{
+      el.stepNow.innerHTML = '<span class="sn-lab">Tayyor</span>Javob: <b>' + state.target + "</b>";
+    }
+  }
+
+  function stepCheck(){
+    var st = state.steps, i = state.stepIdx;
+    if(i >= st.length) return;
+    var v = value();
+    if(v === st[i].v){
+      state.stepIdx++;
+      if(state.stepIdx >= st.length){
+        scored(true);
+        say("To'g'ri — " + state.target + ". Hammasini o'zingiz bosqichma-bosqich yig'dingiz.", "ok");
+        chord([560,700,840]);
+        renderSteps();
+        queueNext(1400);
+      }else{
+        say((i+1) + "-qadam to'g'ri. Keyingisiga o'ting.", "ok");
+        click(720);
+        renderSteps();
+      }
+    }else{
+      say("Hozir " + v + " turibdi, kerak: " + st[i].v + ".", "no");
+      click(240);
+    }
+  }
+
+  function showStep(){
+    var st = state.steps, i = state.stepIdx;
+    if(i >= st.length) return;
+    setValue(st[i].v, true);
+    click(520);
+    say("Qadam ko'rsatildi. Endi \"Tekshirish\" ni bosing.", "");
+  }
+
+  function checkNow(){
+    if((state.mode === "mul" || state.mode === "div") && state.guided){ stepCheck(); return; }
+    if(state.mode === "set" || state.mode === "add" || state.mode === "sub" || state.mode === "mul" || state.mode === "div"){
+      var v = value();
+      if(v === state.target){
+        scored(true);
+        say(state.mode === "set" ? "To'g'ri." : "To'g'ri — " + state.target + ". Yaxshi.", "ok");
+        chord([560,700,840]);
+        queueNext(900);
+      }else{
+        scored(false);
+        say("Hozir " + v + " turibdi. Yana urinib ko'ring.", "no");
+        click(240);
+      }
+    }
+  }
+
+  function checkTyped(){
+    var v = parseInt(el.answer.value.replace(/\D/g,""), 10);
+    if(isNaN(v)){ say("Son kiriting.", "no"); return; }
+    if(v === state.target){
+      scored(true);
+      say("To'g'ri.", "ok");
+      el.readoutCap.textContent = state.device === "schoty" ? "Sho'tdagi son" : "Hisoblagichdagi son";
+      paintReadout();
+      chord([560,700,840]);
+      queueNext(900);
+    }else{
+      scored(false);
+      say("Yo'q. Yana bir bor sanab ko'ring.", "no");
+      click(240);
+    }
+  }
+
+  /* ---------------- lessons ---------------- */
+  var schotySteps = [
+    {
+      t:"Sho't nimadan iborat",
+      b:"Sho'tda simlar ko'ndalang yotadi, har simda <b>o'nta dona</b> bor. Bir sim — bitta xona. <b>Eng pastki sim birlik</b>, undan yuqorisi o'nlik, keyingisi yuzlik. Boshlanishida hamma dona o'ngda turadi.",
+      set:function(){ zero(false); }
+    },
+    {
+      t:"Dona qachon sanaladi",
+      b:"Donani <b>chapga</b> surganingizda sanaladi. O'ngda turgani nol. Har simning o'rtasidagi ikkita dona boshqa rangda — ular beshlikni ko'zdan sanamay ajratish uchun.",
+      set:function(){ zero(false); state.row[state.rods-1]=3; render(); }
+    },
+    {
+      t:"Beshlikni ko'rish",
+      b:"Rangli ikkita donaning chetigacha surilgan bo'lsa — <b>5</b> ta. Shuning uchun sanashning hojati yo'q, ko'z bilan darrov bilinadi. Bu yerda <b>7</b> ta surilgan.",
+      set:function(){ zero(false); state.row[state.rods-1]=7; render(); }
+    },
+    {
+      t:"O'nlikka o'tish",
+      b:"Bir simda o'nta dona to'lsa, ularni o'ngga qaytarasiz va <b>yuqoridagi simdan bittasini</b> chapga surasiz. Mana bu — <b>10</b>.",
+      set:function(){ setValue(10, true); }
+    },
+    {
+      t:"Ko'p xonali son",
+      b:"Har sim o'z xonasi bo'yicha o'qiladi, yuqoridan pastga. Mana bu — <b>3 812</b>.",
+      set:function(){ setValue(3812, true); }
+    },
+    {
+      t:"Qo'shish va ayirish",
+      b:"Qo'shganda donani chapga, ayirganda o'ngga surasiz. Simda yetmay qolsa — yuqoridagi simdan bittasini qaytarib, pastdagisiga o'nta qo'shasiz. <b>52 − 8</b>: birlikda 2 dan 8 chiqmaydi, o'nlikdan bitta olib, 12 − 8 = 4 → <b>44</b>.",
+      set:function(){ setValue(44, true); }
+    },
+    {
+      t:"Ko'paytirish va bo'lish",
+      b:"Sho'tda ham xuddi soroban kabi: ko'paytirish — bo'lak-bo'lak qo'shish, bo'lish — ketma-ket ayirish. <b>34 × 7</b>: 30×7=210, ustiga 4×7=28 → <b>238</b>. Bo'limlarda har qadam ko'rsatib boriladi.",
+      set:function(){ setValue(238, true); }
+    },
+    {
+      t:"Endi o'zingiz",
+      b:"Yuqoridagi bo'limlardan birini tanlang. \"Ko'paytirish\" va \"Bo'lish\" da har qadam alohida tekshiriladi, qiynalsangiz <i>Ko'rsat</i> tugmasi yordam beradi.",
+      set:function(){ zero(false); }
+    }
+  ];
+
+  var sorobanSteps = [
+    {
+      t:"Hisoblagich nimadan iborat",
+      b:"Ko'ndalang yog'och hisoblagichni ikkiga bo'ladi. Tepada har qatorda bitta dona — u <b>5</b> ni bildiradi. Pastda to'rtta dona — har biri <b>1</b>. Qator esa bitta xona: o'ngdan chapga birlik, o'nlik, yuzlik.",
+      set:function(){ zero(false); }
+    },
+    {
+      t:"Dona qachon sanaladi",
+      b:"Faqat ko'ndalang yog'ochga <b>tegib turgan</b> dona sanaladi. Uzoqda turgani nol. Hozir pastdan uchta dona ko'tarilgan — bu <b>3</b>.",
+      set:function(){ zero(false); state.earth[state.rods-1]=3; render(); }
+    },
+    {
+      t:"Beshlikni tushirish",
+      b:"Tepadagi donani pastga tushirsangiz — <b>5</b>. Ustiga pastdan ikkitasini ko'tarsangiz, <b>7</b> bo'ladi.",
+      set:function(){ zero(false); state.heaven[state.rods-1]=1; state.earth[state.rods-1]=2; render(); }
+    },
+    {
+      t:"Bir qatorda eng katta son",
+      b:"Bitta qatorda 5 + 4 = <b>9</b> chiqadi. Undan kattasi uchun chapdagi qatorga o'tiladi.",
+      set:function(){ zero(false); state.heaven[state.rods-1]=1; state.earth[state.rods-1]=4; render(); }
+    },
+    {
+      t:"O'nlikka o'tish",
+      b:"9 ga 1 qo'shsak, o'ng qator bo'shaydi va chapdagisiga bitta dona ko'tariladi — <b>10</b>. Butun hisoblash shu qoidaga tayanadi.",
+      set:function(){ setValue(10, true); }
+    },
+    {
+      t:"Ko'p xonali son",
+      b:"Har qator o'z xonasi bo'yicha o'qiladi. Mana bu — <b>3 812</b>.",
+      set:function(){ setValue(3812, true); }
+    },
+    {
+      t:"Ayirish",
+      b:"Ayirishda donalarni teskari yo'nalishda suriladi. Xonada yetmay qolsa — chapdagi qatordan bitta donani qaytarasiz, u o'ng qatorga o'nta bo'lib tushadi. Masalan <b>52 − 8</b>: birlikda 2 dan 8 chiqmaydi, shuning uchun o'nlikdan bitta olib, 12 − 8 = 4 qilinadi → <b>44</b>.",
+      set:function(){ setValue(44, true); }
+    },
+    {
+      t:"Ko'paytirish qanday bo'ladi",
+      b:"Hisoblagichda ko'paytirish — bu ketma-ket qo'shish. Ko'paytiruvchini xonalarga bo'lasiz. Masalan <b>34 × 7</b>: avval 30×7=210 ni qo'yasiz, ustiga 4×7=28 ni qo'shasiz — <b>238</b> chiqadi.",
+      set:function(){ setValue(238, true); }
+    },
+    {
+      t:"Ikki xonali ko'paytirish",
+      b:"Ikkalasi ham ikki xonali bo'lsa, to'rtta bo'lak chiqadi. <b>34 × 26</b>: 30×20=600, 30×6=180, 4×20=80, 4×6=24. Hammasini ustma-ust qo'shsangiz — <b>884</b>. Tartib muhim emas, faqat birortasini tushirib qoldirmang.",
+      set:function(){ setValue(884, true); }
+    },
+    {
+      t:"Bo'lish qanday bo'ladi",
+      b:"Bo'lish — teskarisi: chapdan boshlab bo'luvchi nechchi marta sig'ishini topasiz, ayirasiz, keyingi raqamni tushirasiz. <b>238 ÷ 7</b>: 23 ichida 7 uch marta (21), qoldiq 2 → 28 ichida 7 to'rt marta → javob <b>34</b>.",
+      set:function(){ setValue(34, true); }
+    },
+    {
+      t:"Endi o'zingiz",
+      b:"Yuqoridagi bo'limlardan birini tanlang. \"Ko'paytirish\" va \"Bo'lish\" da qiynalsangiz, vazifa ostidagi <i>Bosqichlarni ko'rsatish</i> tugmasi hisobni bo'laklarga ajratib beradi.",
+      set:function(){ zero(false); }
+    }
+  ];
+
+  function lessonSet(){
+    return state.device === "schoty" ? schotySteps : sorobanSteps;
+  }
+
+  function drawLesson(){
+    var steps = lessonSet();
+    if(state.lessonStep >= steps.length) state.lessonStep = 0;
+    var s = steps[state.lessonStep];
+    el.stepN.textContent = (state.lessonStep+1) + " / " + steps.length;
+    el.stepTitle.textContent = s.t;
+    el.stepBody.innerHTML = "<p>" + s.b + "</p>";
+    el.prevStep.disabled = state.lessonStep === 0;
+    el.nextStep.textContent = state.lessonStep === steps.length-1 ? "Boshidan" : "Keyingi";
+    var dh = "";
+    for(var i=0;i<steps.length;i++) dh += '<i class="'+(i===state.lessonStep?"on":"")+'"></i>';
+    el.dots.innerHTML = dh;
+    s.set();
+  }
+
+  /* ---------------- mode switching ---------------- */
+  function setMode(m){
+    clearPending();
+    stopCascade();
+    state.mode = m;
+    var tabs = el.tabs.querySelectorAll(".tab");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-mode") === m ? "true" : "false");
+    }
+    el.lessonPanel.hidden = (m !== "lesson");
+    el.taskPanel.hidden   = (m === "lesson" || m === "free");
+    el.kbdRow.hidden      = (m !== "read");
+    el.check.hidden       = !(m === "set" || m === "add" || m === "sub" || m === "mul" || m === "div");
+    el.skip.hidden        = (m === "lesson" || m === "free");
+    el.guide.hidden       = !((m === "mul" || m === "div") && state.guided);
+    el.show.hidden        = !((m === "mul" || m === "div") && state.guided);
+    el.methodWrap.hidden  = !(m === "mul" || m === "div");
+    el.readoutCap.textContent = state.device === "schoty" ? "Sho'tdagi son" : "Hisoblagichdagi son";
+    clearFeedback();
+
+    if(m === "lesson"){ state.lessonStep = 0; drawLesson(); el.hint.textContent = ""; }
+    else if(m === "free"){
+      zero(false);
+      el.hint.textContent = "Xohlagan donangizni bosing. Pastdagi son o'zi o'zgarib turadi.";
+    }
+    else newTask();
+  }
+
+  /* ---------------- wiring ---------------- */
+  el.tabs.addEventListener("click", function(ev){
+    var t = ev.target.closest(".tab");
+    if(t) setMode(t.getAttribute("data-mode"));
+  });
+  el.reset.addEventListener("click", function(){
+    clearPending();
+    zero(true);
+    if(state.mode === "read"){ setTimeout(function(){ setValue(state.target, true); }, 300); }
+    clearFeedback();
+  });
+  el.check.addEventListener("click", checkNow);
+  el.checkTyped.addEventListener("click", checkTyped);
+  el.answer.addEventListener("keydown", function(ev){ if(ev.key === "Enter") checkTyped(); });
+  el.skip.addEventListener("click", function(){ scored(false); newTask(); });
+  el.show.addEventListener("click", showStep);
+  el.method.addEventListener("change", function(){
+    clearPending();    state.guided = (this.value === "guided");
+    el.guide.hidden = !state.guided;
+    el.show.hidden  = !state.guided;
+    newTask();
+  });
+  el.prevStep.addEventListener("click", function(){
+    if(state.lessonStep > 0){ state.lessonStep--; drawLesson(); }
+  });
+  el.nextStep.addEventListener("click", function(){
+    state.lessonStep = (state.lessonStep + 1) % lessonSet().length;
+    drawLesson();
+  });
+  function resetArrays(){
+    state.heaven = new Array(state.rods).fill(0);
+    state.earth  = new Array(state.rods).fill(0);
+    state.row    = new Array(state.rods).fill(0);
+  }
+
+  function paintHeader(){
+    if(state.device === "schoty"){
+      el.eyebrow.textContent = "Rus hisoblagichi";
+      el.title.firstChild.nodeValue = "Sho't";
+      el.titleJp.textContent = "счёты";
+      el.lede.textContent = "Har sim — bitta xona, unda o'nta dona. Eng pastki sim birlik, yuqorisi o'nlik. Donani chapga surgansiz — u sanaladi.";
+      el.readoutCap.textContent = "Sho'tdagi son";
+    }else{
+      el.eyebrow.textContent = "Yapon hisoblagichi";
+      el.title.firstChild.nodeValue = "Soroban";
+      el.titleJp.textContent = "そろばん";
+      el.lede.textContent = "Har qator — bitta raqam. Tepadagi bitta dona 5 ni, pastdagi to'rttasi bittadan 1 ni bildiradi. Donani ko'ndalang yog'ochga tegizsangiz — u sanaladi.";
+      el.readoutCap.textContent = "Hisoblagichdagi son";
+    }
+  }
+
+  el.device.addEventListener("change", function(){
+    clearPending();    state.device = this.value;
+    state.lessonStep = 0;
+    resetArrays();
+    paintHeader();
+    build();
+    setMode(state.mode);
+  });
+  el.rodCount.addEventListener("change", function(){
+    clearPending();    state.rods = +this.value;
+    resetArrays();
+    build();
+    if(state.mode === "lesson") drawLesson(); else if(state.mode !== "free") newTask();
+  });
+  el.level.addEventListener("change", function(){
+    clearPending();    state.level = +this.value;
+    if(state.mode !== "lesson" && state.mode !== "free") newTask();
+  });
+
+  /* ---------------- start ---------------- */
+  resetArrays();
+  paintHeader();
+  build();
+  setMode("lesson");
+})();
+</script>
